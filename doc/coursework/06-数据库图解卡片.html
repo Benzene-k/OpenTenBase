@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据库图解卡片 · OpenTenBase 的 CN / DN / GTM</title>
+<style>
+  :root{
+    --ink:#1c2430;
+    --ink-soft:#4a5768;
+    --line:#dfe4ec;
+    --bg:#f4f6fa;
+    --card:#ffffff;
+    --cn:#2f6fb3;
+    --dn:#2e8b6f;
+    --gtm:#b06a2c;
+    --client:#6b5aa6;
+    --accent:#eef3fa;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;padding:32px 16px 56px;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.7;
+  }
+  .card{
+    max-width:900px;margin:0 auto;background:var(--card);
+    border:1px solid var(--line);border-radius:18px;
+    padding:38px 42px 34px;
+    box-shadow:0 10px 30px rgba(28,36,48,.06);
+  }
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--ink-soft);text-transform:uppercase;margin:0 0 8px;}
+  h1{font-size:27px;line-height:1.35;margin:0 0 6px;letter-spacing:-.01em;}
+  .sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 6px;}
+  .meta{font-size:12.5px;color:#8894a6;margin:0 0 22px;}
+  .lede{
+    background:var(--accent);border-left:3px solid var(--cn);
+    padding:14px 18px;border-radius:0 10px 10px 0;
+    font-size:15.5px;margin:0 0 26px;
+  }
+  .lede b{color:var(--cn);}
+  figure{margin:0 0 8px;}
+  svg{width:100%;height:auto;display:block;}
+  figcaption{font-size:12.5px;color:#8894a6;text-align:center;margin-top:8px;}
+  h2{font-size:17px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);}
+  h2 .num{color:#a9b4c4;font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums;}
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .role{border:1px solid var(--line);border-radius:12px;padding:14px 15px;font-size:13.5px;}
+  .role h3{margin:0 0 8px;font-size:14.5px;display:flex;align-items:center;gap:8px;}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;}
+  .role p{margin:0 0 6px;}
+  .role .lbl{color:#8894a6;font-size:12px;}
+  .role.cn{border-top:3px solid var(--cn);}
+  .role.dn{border-top:3px solid var(--dn);}
+  .role.gtm{border-top:3px solid var(--gtm);}
+  ol.flow{padding-left:0;list-style:none;counter-reset:step;margin:0;}
+  ol.flow li{
+    position:relative;padding:0 0 14px 42px;font-size:14.5px;
+    counter-increment:step;
+  }
+  ol.flow li::before{
+    content:counter(step);
+    position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;
+    background:#eef3fa;color:var(--cn);font-weight:700;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  ol.flow li::after{
+    content:"";position:absolute;left:13px;top:32px;bottom:0;width:1px;background:var(--line);
+  }
+  ol.flow li:last-child{padding-bottom:0;}
+  ol.flow li:last-child::after{display:none;}
+  ol.flow b{color:var(--ink);}
+  .myths{display:grid;gap:10px;}
+  .myth{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.8px;background:#fbfcfe;}
+  .myth .no{color:#b4462f;font-weight:600;}
+  .myth .yes{color:#2e8b6f;font-weight:600;}
+  .links{font-size:13.5px;}
+  .links li{margin-bottom:7px;}
+  a{color:var(--cn);text-decoration:none;border-bottom:1px solid rgba(47,111,179,.28);word-break:break-all;}
+  a:hover{border-bottom-color:var(--cn);}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#f1f4f9;padding:1px 5px;border-radius:4px;}
+  .recap{background:#fbfaf7;border:1px dashed #d8cfc0;border-radius:12px;padding:16px 18px;font-size:14px;}
+  .recap h3{margin:0 0 8px;font-size:14.5px;color:var(--gtm);}
+  .recap ol{margin:0 0 10px;padding-left:20px;}
+  .recap li{margin-bottom:6px;}
+  details{font-size:13.5px;margin-top:10px;}
+  summary{cursor:pointer;color:var(--ink-soft);font-weight:600;}
+  details p{margin:8px 0 0;color:var(--ink-soft);}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:#9aa5b5;}
+  @media (max-width:720px){
+    .card{padding:26px 20px;}
+    .roles{grid-template-columns:1fr;}
+    h1{font-size:22px;}
+  }
+  @media print{
+    body{background:#fff;padding:0;}
+    .card{border:none;box-shadow:none;max-width:none;padding:0;}
+    details{display:block;}
+  }
+</style>
+</head>
+<body>
+<main class="card">
+
+  <p class="kicker">OpenTenBase · 数据库图解卡片 #1</p>
+  <h1>一条查询是怎么被"分"出去的：CN、DN 与 GTM</h1>
+  <p class="sub">看完这张卡，你应该能用一句自己的话讲清楚这三个字母在干什么。</p>
+  <p class="meta">对应 OpenTenBase 源码 commit <span class="code">b2b129b</span> · 依据 README 的项目概览与 <span class="code">config.ini</span> 部署示例</p>
+
+  <p class="lede">
+    <b>一句话白话版：</b>客户端只跟 <b>CN</b> 说话，CN 把一句 SQL 拆成几份派给 <b>DN</b> 去干活、再把结果拼回来；
+    <b>GTM</b> 不存业务数据，它只是那个给所有节点发"统一号码牌"的人，保证跨节点的事务不会各自为政。
+  </p>
+
+  <figure>
+    <svg viewBox="0 12 840 443" role="img" aria-label="客户端连接 CN，CN 分发子查询到两个 DN，GTM 为 CN 和 DN 提供全局事务号与快照">
+      <defs>
+        <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#7d8ba0"/>
+        </marker>
+        <marker id="arwBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#2f6fb3"/>
+        </marker>
+        <marker id="arwOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#b06a2c"/>
+        </marker>
+      </defs>
+
+      <!-- 背景分区 -->
+      <rect x="0" y="0" width="840" height="470" fill="#ffffff"/>
+      <text x="14" y="24" font-family="sans-serif" font-size="12" fill="#a9b4c4" letter-spacing="2">客户端侧</text>
+      <text x="286" y="24" font-family="sans-serif" font-size="12" fill="#a9b4c4" letter-spacing="2">集群侧</text>
+
+      <!-- 客户端 -->
+      <rect x="18" y="168" width="132" height="96" rx="10" fill="#f7f5fc" stroke="#6b5aa6" stroke-width="1.4"/>
+      <text x="84" y="196" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#4d3f80">应用 / psql</text>
+      <text x="84" y="218" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#6b5aa6">只认识一个地址</text>
+      <text x="84" y="235" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#6b5aa6">不知道有几个 DN</text>
+      <text x="84" y="252" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#8b7fb8">psql -h CN -p 11003</text>
+
+      <!-- CN -->
+      <rect x="248" y="120" width="196" height="192" rx="12" fill="#f2f7fd" stroke="#2f6fb3" stroke-width="1.8"/>
+      <text x="346" y="148" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#1f5288">CN · 协调节点</text>
+      <text x="346" y="166" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#5b82ad">CoordinateNode</text>
+      <line x1="270" y1="178" x2="422" y2="178" stroke="#cfe0f1" stroke-width="1"/>
+      <text x="268" y="198" font-family="sans-serif" font-size="11.5" fill="#3c5a7a">· 解析 SQL、生成计划</text>
+      <text x="268" y="218" font-family="sans-serif" font-size="11.5" fill="#3c5a7a">· 按分布键算出数据在哪个 DN</text>
+      <text x="268" y="238" font-family="sans-serif" font-size="11.5" fill="#3c5a7a">· 下发子查询、汇总结果</text>
+      <text x="268" y="258" font-family="sans-serif" font-size="11.5" fill="#3c5a7a">· 只存元数据，不存业务行</text>
+      <text x="268" y="286" font-family="sans-serif" font-size="11" fill="#8aa2ba">它像餐厅的服务员：</text>
+      <text x="268" y="302" font-family="sans-serif" font-size="11" fill="#8aa2ba">接单、分派、端菜，不下厨</text>
+
+      <!-- DN1 -->
+      <rect x="556" y="86" width="252" height="106" rx="10" fill="#f3faf7" stroke="#2e8b6f" stroke-width="1.6"/>
+      <text x="574" y="110" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#1f6b53">DN1 · 数据节点</text>
+      <text x="574" y="130" font-family="monospace" font-size="10.5" fill="#4f8877">172.16.32.23:11002</text>
+      <rect x="574" y="140" width="216" height="9" rx="2" fill="#dcefe7"/>
+      <rect x="574" y="153" width="216" height="9" rx="2" fill="#dcefe7"/>
+      <rect x="574" y="166" width="150" height="9" rx="2" fill="#dcefe7"/>
+      <text x="574" y="186" font-family="sans-serif" font-size="10.5" fill="#6d9b8b">存的是"一部分"行</text>
+
+      <!-- DN2 -->
+      <rect x="556" y="238" width="252" height="106" rx="10" fill="#f3faf7" stroke="#2e8b6f" stroke-width="1.6"/>
+      <text x="574" y="262" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#1f6b53">DN2 · 数据节点</text>
+      <text x="574" y="282" font-family="monospace" font-size="10.5" fill="#4f8877">172.16.32.34:11002</text>
+      <rect x="574" y="292" width="216" height="9" rx="2" fill="#dcefe7"/>
+      <rect x="574" y="305" width="216" height="9" rx="2" fill="#dcefe7"/>
+      <rect x="574" y="318" width="150" height="9" rx="2" fill="#dcefe7"/>
+      <text x="574" y="338" font-family="sans-serif" font-size="10.5" fill="#6d9b8b">存的也是"一部分"行</text>
+
+      <!-- GTM -->
+      <rect x="248" y="366" width="560" height="82" rx="10" fill="#fdf8f2" stroke="#b06a2c" stroke-width="1.6" stroke-dasharray="0"/>
+      <text x="268" y="392" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#8a5322">GTM · 全局事务管理</text>
+      <text x="268" y="413" font-family="sans-serif" font-size="11.5" fill="#9a6f45">发全局事务号（GXID）与快照，给"谁先谁后"一个统一答案</text>
+      <text x="268" y="433" font-family="sans-serif" font-size="11.5" fill="#9a6f45">不存你的表、不存你的行 —— 它只管"时间顺序"</text>
+      <text x="712" y="392" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#b08a63">像商场统一发号机</text>
+      <text x="712" y="410" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#b08a63">所有柜台同一个号池</text>
+      <text x="712" y="428" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#b08a63">才判得出谁先谁后</text>
+
+      <!-- 连线：客户端 → CN -->
+      <path d="M150 206 L242 206" stroke="#7d8ba0" stroke-width="1.6" fill="none" marker-end="url(#arw)"/>
+      <text x="196" y="197" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#7d8ba0">① SQL</text>
+      <path d="M242 232 L154 232" stroke="#7d8ba0" stroke-width="1.4" fill="none" stroke-dasharray="4 4" marker-end="url(#arw)"/>
+      <text x="196" y="250" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#7d8ba0">⑤ 结果集</text>
+
+      <!-- CN → DN1 -->
+      <path d="M444 168 C500 168 500 139 556 139" stroke="#2f6fb3" stroke-width="1.6" fill="none" marker-end="url(#arwBlue)"/>
+      <text x="497" y="152" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#2f6fb3">② 子查询</text>
+
+      <!-- CN → DN2 -->
+      <path d="M444 262 C500 262 500 291 556 291" stroke="#2f6fb3" stroke-width="1.6" fill="none" marker-end="url(#arwBlue)"/>
+      <text x="497" y="283" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#2f6fb3">② 子查询</text>
+
+      <!-- DN → CN 返回 -->
+      <path d="M550 186 C512 200 470 200 446 196" stroke="#2e8b6f" stroke-width="1.4" fill="none" stroke-dasharray="4 4" marker-end="url(#arw)"/>
+      <text x="512" y="226" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#2e8b6f">③ 局部结果</text>
+
+      <!-- GTM 连线 -->
+      <path d="M346 316 L346 360" stroke="#b06a2c" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#arwOrange)"/>
+      <path d="M796 344 L796 360" stroke="#b06a2c" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#arwOrange)"/>
+      <text x="356" y="342" font-family="sans-serif" font-size="10.5" fill="#b06a2c">④ 取事务号</text>
+    </svg>
+    <figcaption>图：一次查询的路径。实线是请求，虚线是返回；橙色虚线是事务相关的"取号"，与业务数据无关。</figcaption>
+  </figure>
+
+  <h2><span class="num">01</span>三个角色，各管一件事</h2>
+  <div class="roles">
+    <div class="role cn">
+      <h3><span class="dot" style="background:#2f6fb3"></span>CN 协调节点</h3>
+      <p><span class="lbl">管什么：</span>入口、解析、计划、分发、汇总</p>
+      <p><span class="lbl">不管什么：</span>不存业务行（只存元数据）</p>
+      <p><span class="lbl">它挂了：</span>客户端连不上，但数据没丢</p>
+    </div>
+    <div class="role dn">
+      <h3><span class="dot" style="background:#2e8b6f"></span>DN 数据节点</h3>
+      <p><span class="lbl">管什么：</span>真正存行、真正算、真正落盘</p>
+      <p><span class="lbl">不管什么：</span>不管全局事务顺序，不对外当入口</p>
+      <p><span class="lbl">它挂了：</span>那部分数据暂时读不到，查询可能报错或降级</p>
+    </div>
+    <div class="role gtm">
+      <h3><span class="dot" style="background:#b06a2c"></span>GTM 全局事务管理</h3>
+      <p><span class="lbl">管什么：</span>全局事务号（GXID）、全局快照，外加全局序列与时间戳</p>
+      <p><span class="lbl">不管什么：</span>一行业务数据都不存</p>
+      <p><span class="lbl">它挂了：</span>新事务拿不到 GXID 和快照，<b>读写一起停</b> —— 全集群单点</p>
+    </div>
+  </div>
+
+  <h2><span class="num">02</span>一次查询的旅程</h2>
+  <ol class="flow">
+    <li><b>客户端连 CN，发一条 SQL。</b>它根本不知道集群里有几个 DN，也不需要知道。</li>
+    <li><b>CN 解析 SQL，按分布键算出"哪些行在哪"。</b>如果条件是 <span class="code">WHERE product_no = 42</span>，哈希一算就知道只该找一个 DN；如果是范围查询，就只能发给所有 DN。这一步决定了并行度，也决定了第 4 题里"分布键选得好不好"的全部后果。</li>
+    <li><b>各 DN 本地执行，把局部结果交回 CN。</b>DN 之间不互相聊天，只跟 CN 汇报。</li>
+    <li><b>事务开始前先向 GTM 取 GXID 和全局快照。</b>注意不是"写的时候才要"——每笔事务、每个语句（读已提交级别）都要取快照。两个 DN 上的行"谁新谁旧""谁可见"，全靠这一份全局快照统一口径，否则会出现两个节点各自认为自己对的情况。</li>
+    <li><b>CN 汇总、排序、去重，拼成一份结果集。</b>对客户端来说，这跟连一台单机 PostgreSQL 没区别。</li>
+  </ol>
+
+  <h2><span class="num">03</span>三个最容易说错的点</h2>
+  <div class="myths">
+    <div class="myth"><span class="no">✗ 错："CN 里存着表数据，DN 只是备份。"</span><br>
+      <span class="yes">✓ 对：</span>CN 只有元数据，全量业务数据在 DN 上；DN 之间是<b>切分</b>关系，不是主备关系。</div>
+    <div class="myth"><span class="no">✗ 错："GTM 里存着事务日志/业务数据。"</span><br>
+      <span class="yes">✓ 对：</span>GTM 只发号、给快照（外加全局序列/时间戳），不碰业务表。它是"发号机"，不是"账本"。</div>
+    <div class="myth"><span class="no">✗ 错："集中式部署也必须有独立的 GTM 进程。"</span><br>
+      <span class="yes">✓ 对：</span>集中式模式下 GTM 功能内嵌在 CN 里，<span class="code">config.ini</span> 不需要 <span class="code">[gtm]</span> 段——写错了反而会报连接失败。</div>
+  </div>
+
+  <h2><span class="num">04</span>项目资料（自己去看一眼）</h2>
+  <ul class="links">
+    <li>项目概览（三句话讲清 CN/DN/GTM 分工）：<span class="code">README_ZH.md</span> 第 13 行<br>
+      <a href="https://github.com/OpenTenBase/OpenTenBase/blob/b2b129b35b58855ea0017650ab2abce192a4d93c/README_ZH.md#L13-L15">github.com/OpenTenBase/OpenTenBase · README_ZH.md#L13</a></li>
+    <li>真实部署形态长什么样（<span class="code">[gtm]</span>/<span class="code">[coordinators]</span>/<span class="code">[datanodes]</span> 三段配置）：<span class="code">README_ZH.md</span> 第 244–267 行<br>
+      <a href="https://github.com/OpenTenBase/OpenTenBase/blob/b2b129b35b58855ea0017650ab2abce192a4d93c/README_ZH.md#L244-L267">github.com/OpenTenBase/OpenTenBase · README_ZH.md#L244</a></li>
+    <li>节点在系统表里怎么表示（<span class="code">pgxc_node</span> 的 <span class="code">node_type</span>：C=协调、D=数据）：<span class="code">doc/src/sgml/start.sgml</span> 第 348–362 行<br>
+      <a href="https://github.com/OpenTenBase/OpenTenBase/blob/b2b129b35b58855ea0017650ab2abce192a4d93c/doc/src/sgml/start.sgml#L348-L362">github.com/OpenTenBase/OpenTenBase · start.sgml#L348</a></li>
+    <li>GTM 到底提供什么（GXID、全局快照、全局序列/时间戳，以及 GTM-Proxy 为什么存在）：<span class="code">doc/src/sgml/arch-dev.sgml</span> 第 583–600 行、第 634–760 行<br>
+      <a href="https://github.com/OpenTenBase/OpenTenBase/blob/b2b129b35b58855ea0017650ab2abce192a4d93c/doc/src/sgml/arch-dev.sgml#L583-L600">github.com/OpenTenBase/OpenTenBase · arch-dev.sgml#L583</a></li>
+    <li>集中式与分布式的差异（含"不要填 slave 行"的坑）：<span class="code">README_ZH.md</span> 第 325–335 行、第 455–465 行</li>
+  </ul>
+
+  <h2><span class="num">05</span>请另一组看图复述</h2>
+  <div class="recap">
+    <h3>玩法：给对方 60 秒看这张卡 → 遮住图 → 用自己的话讲一遍</h3>
+    <ol>
+      <li>客户端连的是哪个节点？它知道数据分在哪吗？</li>
+      <li>一条 <span class="code">WHERE product_no = 42</span> 的查询，CN 会发给几个 DN？换成 <span class="code">WHERE price &gt; 100</span> 呢？为什么？</li>
+      <li>如果 GTM 停了，一条只读查询还能跑吗？为什么它比单个 DN 更"要命"？</li>
+    </ol>
+    <p style="margin:0;color:#8894a6;font-size:12.5px;">评判标准：能说出"CN 只调度不存数据""DN 是切分不是备份""GTM 只发号不存数据"这三点，就算讲对了。</p>
+    <details>
+      <summary>参考复述（点开对照）</summary>
+      <p>"客户端只连 CN。CN 看看 SQL 的条件，用分布键一算就知道数据在哪个 DN：等值查 `product_no` 就只找那一个，范围查 `price` 就只能全发。DN 各算各的，结果回给 CN 拼起来。GTM 不存数据，只发 GXID 和全局快照——但每笔事务都得先拿到它才能开始，所以它一停，连只读查询都开不了事务，整个集群就卡住了。"</p>
+    </details>
+  </div>
+
+  <footer>
+    图与说明依据 OpenTenBase 源码树（commit b2b129b，分支 master）中的 README_ZH.md、doc/src/sgml/start.sgml 与 arch-dev.sgml 编写；
+    图中 IP、端口为文档示例值，非真实环境。卡片可单独打印或投屏使用。
+  </footer>
+
+</main>
+</body>
+</html>

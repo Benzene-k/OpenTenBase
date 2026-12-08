@@ -1,0 +1,4 @@
+[opentenbase@VM-32-21-tencentos ~]$ ./opentenbase_ctl status
+-bash: ./opentenbase_ctl: No such file or directory
+[opentenbase@VM-32-21-tencentos ~]$ ls
+opentenbase_config.ini

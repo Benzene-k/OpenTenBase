@@ -1,0 +1,15 @@
+ ------------- Instance status -----------  
+Instance name: opentenbase02
+Version: 5.21.8
+
+ -------------- Node status --------------  
+Node dn0001(172.16.16.49) is Running 
+Node dn0001(172.16.16.131) is Running 
+Node cn0001(172.16.16.49) is Running 
+Node cn0001(172.16.16.131) is Running 
+[Result] Total: 4, Running: 4, Stopped: 0, Unknown: 0
+
+ ------- Master CN Connection Info -------  
+[1] cn0001(172.16.16.49)  
+Environment variable: export LD_LIBRARY_PATH=/data/opentenbase/install/opentenbase/5.21.8/lib  && export PATH=/data/opentenbase/install/opentenbase/5.21.8/bin:${PATH} 
+PSQL connection: psql -h 172.16.16.49 -p 11003 -U opentenbase postgres
